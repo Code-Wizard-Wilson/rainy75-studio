@@ -49,7 +49,7 @@ Before writing anything, the installer verifies:
 - the extracted official stock recovery image and its SHA-256;
 - the bridge and combined ZMK images;
 - the Rainy75 wired USB identity (`320F:5055`);
-- the macOS HID transport through `hidapi`.
+- the native macOS OTA transport through `IOHIDDevice` (the helper is compiled with `swiftc`).
 
 Run:
 

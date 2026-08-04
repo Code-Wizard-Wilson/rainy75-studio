@@ -21,7 +21,7 @@ OTA Protocol (via USB HID Interface 2, Report ID 5, Usage Page 0xFFEF):
   - CRC16 polynomial: 0xA001 (reflected CRC-CCITT), init=0xFFFF
 
 Requirements:
-    Linux: hidraw support. macOS: the `hidapi` Python package (`pip install hidapi`).
+    Linux: hidraw support. macOS: Xcode Command Line Tools (`swiftc`).
 """
 import sys
 import struct
@@ -29,6 +29,8 @@ import time
 import argparse
 import os
 import glob
+import subprocess
+from pathlib import Path
 
 # Keyboard identifiers
 VID = 0x320F
@@ -125,57 +127,81 @@ class LinuxHidrawTransport:
         os.close(self.fd)
 
 
-class HidapiTransport:
-    def __init__(self, path):
-        try:
-            import hid
-        except ImportError as exc:
-            raise RuntimeError(
-                "macOS OTA requires hidapi: python3 -m pip install hidapi"
-            ) from exc
-        self.device = hid.device()
-        self.device.open_path(path)
-        self.device.set_nonblocking(False)
+class MacOSNativeTransport:
+    """Native IOHID transport for macOS composite keyboard interfaces."""
+
+    def __init__(self):
+        source = Path(__file__).with_name("macos_hid_bridge.swift")
+        root = Path(__file__).resolve().parents[2]
+        binary = root / ".tools-venv" / "bin" / "rainy75-macos-hid-bridge"
+        binary.parent.mkdir(parents=True, exist_ok=True)
+        if not binary.exists() or binary.stat().st_mtime < source.stat().st_mtime:
+            result = subprocess.run(
+                ["xcrun", "swiftc", str(source), "-o", str(binary)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                raise RuntimeError(result.stderr.strip() or "Failed to compile macOS HID bridge")
+        self.process = subprocess.Popen(
+            [str(binary)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        ready = self.process.stdout.readline().strip()
+        if ready != "READY":
+            error = self.process.stderr.read().strip()
+            raise RuntimeError(error or f"macOS HID bridge failed: {ready}")
+
+    def _command(self, line):
+        if self.process.poll() is not None:
+            error = self.process.stderr.read().strip()
+            raise OSError(error or "macOS HID bridge exited")
+        self.process.stdin.write(line + "\n")
+        self.process.stdin.flush()
+        response = self.process.stdout.readline().strip()
+        if not response:
+            error = self.process.stderr.read().strip()
+            raise OSError(error or "macOS HID bridge returned no response")
+        return response
 
     def write(self, packet):
-        written = self.device.write(packet)
-        if written <= 0:
-            raise OSError("hidapi write returned no bytes")
+        response = self._command("WRITE " + packet.hex())
+        if response != "OK":
+            raise OSError(f"macOS HID write failed: {response}")
 
     def read(self, size, timeout_ms):
-        data = self.device.read(size, timeout_ms)
-        if not data:
+        response = self._command(f"READ {timeout_ms}")
+        if response == "TIMEOUT":
             return None
-        raw = bytes(data)
-        # hidapi backends differ on whether a non-zero report ID is included
-        # in reads. Normalize to the Linux hidraw shape expected below.
-        return raw if raw[0] == REPORT_ID else bytes([REPORT_ID]) + raw
+        if not response.startswith("DATA "):
+            raise OSError(f"macOS HID read failed: {response}")
+        return bytes.fromhex(response[5:])[:size]
 
     def close(self):
-        self.device.close()
+        if self.process.poll() is not None:
+            return
+        try:
+            self._command("CLOSE")
+        finally:
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.process.terminate()
 
 
 def open_device():
     """Open the keyboard OTA interface on Linux or macOS."""
     if sys.platform == "darwin":
+        print("  OTA interface: native macOS IOHID")
         try:
-            import hid
-        except ImportError as exc:
-            print("ERROR: macOS OTA requires hidapi.")
-            print("Install it with: python3 -m pip install hidapi")
+            return MacOSNativeTransport()
+        except (OSError, RuntimeError) as exc:
+            print(f"ERROR: {exc}")
             raise SystemExit(1) from exc
-        candidates = hid.enumerate(VID, PID)
-        match = next((item for item in candidates
-                      if item.get("usage_page") == USAGE_PAGE), None)
-        if match is None:
-            match = next((item for item in candidates
-                          if item.get("interface_number") == INTERFACE), None)
-        if match is None:
-            print(f"ERROR: Keyboard OTA interface not found (VID={VID:04X} PID={PID:04X}).")
-            print("Connect the keyboard by USB and switch it to wired mode.")
-            raise SystemExit(1)
-        print(f"  OTA interface: hidapi {match.get('path')!r}")
-        return HidapiTransport(match["path"])
 
     hidraw_path = find_hidraw()
     if not hidraw_path:
