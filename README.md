@@ -129,6 +129,7 @@ read on their own.
 | **Recover a bricked board** | Telink burning board over the SWS pads — [docs/recovery.md](docs/recovery.md). |
 | **Open the case / service the battery** | Photo teardown walkthrough — [docs/teardown.md](docs/teardown.md). |
 | **Customize the keymap / RGB** | Edit `zmk/boards/rainy75/rainy75.keymap`; RGB controls in [docs/rainy-rgb.md](docs/rainy-rgb.md). |
+| **Build/install from macOS + use Rainy75 Studio** | See [docs/macos-studio.md](docs/macos-studio.md). |
 | **Use the ANSI layout** | `./build.sh -a --ansi` — keymap **and** per-key RGB verified on real ANSI hardware, see [INSTALL.md](INSTALL.md#ansi-layout). |
 | **Contribute** | [CONTRIBUTING.md](CONTRIBUTING.md). |
 

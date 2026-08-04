@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rainy75 Studio <build@localhost>
+Date: Wed, 5 Aug 2026 01:20:00 +0200
+Subject: [PATCH] zmk: fix suspended wake stub return type
+
+The remote-wakeup patch changes the public helper from void to int. Keep the
+non-reattach fallback consistent so bridge configurations compile and return
+the controller wake request result.
+
+---
+ app/src/usb.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/src/usb.c b/app/src/usb.c
+index fc570f07..f72d7821 100644
+--- a/app/src/usb.c
++++ b/app/src/usb.c
+@@ -304,7 +304,7 @@ static void usb_reattach_work_cb(struct k_work *work) {
+ }
+ #else
+ void zmk_usb_report_send_result(bool ok) { ARG_UNUSED(ok); }
+-void zmk_usb_user_activity_while_suspended(void) {}
++int zmk_usb_user_activity_while_suspended(void) { return usb_wakeup_request(); }
+ #endif // CONFIG_ZMK_USB_SUSPEND_REATTACH
+ 
+ void usb_status_cb(enum usb_dc_status_code status, const uint8_t *params) {
+-- 
+2.53.0

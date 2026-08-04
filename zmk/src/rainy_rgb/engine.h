@@ -29,6 +29,7 @@ void rrgb_request_save(void); /* implemented in state.c */
  * physical Fn+RGB control exits host mode (escape hatch). Not persisted —
  * a reboot or deep sleep returns to the normal effect. */
 void rrgb_host_set_pixels(const uint8_t *quads, uint16_t count); /* [pos,r,g,b]* */
+void rrgb_host_set_frame(const uint8_t *rgb, uint16_t count); /* [r,g,b] by position */
 void rrgb_host_fill(uint8_t r, uint8_t g, uint8_t b);
 void rrgb_host_clear(void);
 bool rrgb_host_active(void);

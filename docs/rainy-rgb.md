@@ -209,7 +209,7 @@ a torn write is a one-frame glitch at 50 FPS.
 ## Host control (`rgb_mgmt`, mcumgr group 65)
 
 With `CONFIG_RGB_MGMT=y` a host script can drive the pixels directly over the
-same SMP transport as DFU (USB CDC-ACM serial). Group 65, four commands:
+same SMP transport as DFU (USB CDC-ACM serial). Group 65, five commands:
 
 | ID | Command | Payload | Effect |
 |----|---------|---------|--------|
@@ -217,6 +217,7 @@ same SMP transport as DFU (USB CDC-ACM serial). Group 65, four commands:
 | 1 | fill  | `{"r","g","b"}` | whole board one color |
 | 2 | clear | `{}` | exit host mode, back to the normal effect |
 | 3 | info  | (read) | `{"n": 83, "host": bool}` |
+| 4 | frame | `{"rgb": bstr}` — 83 position-ordered RGB triplets | replace the whole board atomically; intended for smooth host animations |
 
 Positions are **keymap positions** (0..82, row-major), translated through
 `led_map` on the device — the same host code works on ISO and ANSI boards.

@@ -302,6 +302,30 @@ void rrgb_host_set_pixels(const uint8_t *quads, uint16_t count) {
     host_mode = true;
 }
 
+void rrgb_host_set_frame(const uint8_t *rgb, uint16_t count) {
+    /* A frame is position-ordered RGB triplets. Translate through led_map so
+     * one host payload works for both ISO and ANSI hardware variants. */
+    for (uint16_t i = 0; i < RRGB_N; i++) {
+        host_px[i] = (struct rrgb){0, 0, 0};
+    }
+    if (count > RRGB_N) { count = RRGB_N; }
+    for (uint16_t pos = 0; pos < count; pos++) {
+#if IS_ENABLED(CONFIG_RAINY_RGB_ANSI_LEDMAP)
+        /* The ANSI PCB has no physical LED at the ISO-only NUBS position
+         * (60) or at the key immediately right of Space (77). Their map
+         * entries deliberately alias neighboring LEDs for XY lookups; skip
+         * them here so a full 83-position frame cannot overwrite those
+         * neighboring real keys. */
+        if (pos == 60 || pos == 77) { continue; }
+#endif
+        int led = rrgb_led_for_position(pos);
+        if (led < 0) { continue; }
+        const uint8_t *px = &rgb[pos * 3];
+        host_px[led] = (struct rrgb){px[0], px[1], px[2]};
+    }
+    host_mode = true;
+}
+
 void rrgb_host_fill(uint8_t r, uint8_t g, uint8_t b) {
     for (uint16_t i = 0; i < RRGB_N; i++) { host_px[i] = (struct rrgb){r, g, b}; }
     host_mode = true;

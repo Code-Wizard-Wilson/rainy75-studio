@@ -116,3 +116,6 @@ docs/superpowers/
 .gitconfig
 .ripgreprc
 build-ansi/
+/.tools-venv/
+/vendor/
+/dist/

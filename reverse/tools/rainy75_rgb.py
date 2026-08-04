@@ -194,7 +194,7 @@ def _crc16(data):
 
 SMP_OP_READ, SMP_OP_WRITE = 0, 2
 RGB_GROUP = 65
-CMD_SET, CMD_FILL, CMD_CLEAR, CMD_INFO = 0, 1, 2, 3
+CMD_SET, CMD_FILL, CMD_CLEAR, CMD_INFO, CMD_FRAME = 0, 1, 2, 3, 4
 
 
 class Rainy75:
@@ -294,6 +294,27 @@ class Rainy75:
         for i in range(0, len(quads), 48 * 4):
             self._request(SMP_OP_WRITE, CMD_SET,
                           [("px", _cbor_bstr(bytes(quads[i:i + 48 * 4])))])
+
+    def set_frame(self, colors):
+        """Replace the whole board in one request.
+
+        ``colors`` must contain exactly 83 ``(r, g, b)`` entries ordered by
+        keymap position. The firmware translates positions through its ISO or
+        ANSI LED map, so the same frame layout works on either build.
+        """
+        colors = list(colors)
+        if len(colors) != 83:
+            raise ValueError(f"frame must contain exactly 83 colors, got {len(colors)}")
+        raw = bytearray()
+        for index, color in enumerate(colors):
+            if len(color) != 3:
+                raise ValueError(f"position {index}: expected (r, g, b)")
+            for component in color:
+                if not isinstance(component, int) or not 0 <= component <= 255:
+                    raise ValueError(f"position {index}: RGB components must be 0...255")
+            raw.extend(color)
+        self._request(SMP_OP_WRITE, CMD_FRAME,
+                      [("rgb", _cbor_bstr(bytes(raw)))])
 
     def set_keys(self, names, color):
         """names: iterable of key names or group names; color: (r, g, b)."""

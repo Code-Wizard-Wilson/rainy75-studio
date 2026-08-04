@@ -5,13 +5,15 @@
  * same SMP transport as firmware updates (USB CDC-ACM serial; BLE transport
  * works too if enabled).
  *
- * Group ID 65 (MGMT_GROUP_ID_PERUSER + 1), 4 commands:
+ * Group ID 65 (MGMT_GROUP_ID_PERUSER + 1), 5 commands:
  *   0: set    {"px": bstr}                 -> {"rc": int}
  *             px = N quads of [keymap_position, r, g, b]. First set after
  *             normal mode starts from an all-black frame.
  *   1: fill   {"r": uint, "g": uint, "b": uint} -> {"rc": int}
  *   2: clear  {}                            -> {"rc": int}  (back to effects)
  *   3: info   (read)                        -> {"rc": 0, "n": 83, "host": bool}
+ *   4: frame  {"rgb": bstr}                 -> {"rc": int}
+ *             rgb = 83 position-ordered [r, g, b] triplets.
  *
  * Positions are keymap positions (0..82, ISO row-major) — the engine's
  * led_map translates to physical LED indices, so the same host code works
@@ -41,6 +43,7 @@ LOG_MODULE_REGISTER(rgb_mgmt, LOG_LEVEL_INF);
 #define RGB_MGMT_ID_FILL    1
 #define RGB_MGMT_ID_CLEAR   2
 #define RGB_MGMT_ID_INFO    3
+#define RGB_MGMT_ID_FRAME   4
 
 #define RGB_MGMT_POSITIONS  83
 /* 4 bytes per pixel quad; full board in one request still fits the SMP
@@ -113,6 +116,31 @@ static int rgb_mgmt_clear(struct smp_streamer *ctxt)
 	return ok ? MGMT_ERR_EOK : MGMT_ERR_EMSGSIZE;
 }
 
+static int rgb_mgmt_frame(struct smp_streamer *ctxt)
+{
+	zcbor_state_t *zse = ctxt->writer->zs;
+	zcbor_state_t *zsd = ctxt->reader->zs;
+	struct zcbor_string rgb = {0};
+	size_t decoded;
+
+	struct zcbor_map_decode_key_val decode_map[] = {
+		ZCBOR_MAP_DECODE_KEY_DECODER("rgb", zcbor_bstr_decode, &rgb),
+	};
+
+	if (zcbor_map_decode_bulk(zsd, decode_map, ARRAY_SIZE(decode_map),
+				  &decoded) != 0) {
+		return MGMT_ERR_EINVAL;
+	}
+	if (rgb.len != RGB_MGMT_POSITIONS * 3) {
+		LOG_ERR("frame: bad rgb len %zu", rgb.len);
+		return MGMT_ERR_EINVAL;
+	}
+
+	rrgb_host_set_frame(rgb.value, RGB_MGMT_POSITIONS);
+	bool ok = zcbor_tstr_put_lit(zse, "rc") && zcbor_int32_put(zse, 0);
+	return ok ? MGMT_ERR_EOK : MGMT_ERR_EMSGSIZE;
+}
+
 static int rgb_mgmt_info(struct smp_streamer *ctxt)
 {
 	zcbor_state_t *zse = ctxt->writer->zs;
@@ -130,6 +158,7 @@ static const struct mgmt_handler rgb_mgmt_handlers[] = {
 	[RGB_MGMT_ID_FILL]  = { .mh_read = NULL, .mh_write = rgb_mgmt_fill },
 	[RGB_MGMT_ID_CLEAR] = { .mh_read = NULL, .mh_write = rgb_mgmt_clear },
 	[RGB_MGMT_ID_INFO]  = { .mh_read = rgb_mgmt_info, .mh_write = NULL },
+	[RGB_MGMT_ID_FRAME] = { .mh_read = NULL, .mh_write = rgb_mgmt_frame },
 };
 
 static struct mgmt_group rgb_mgmt_group = {

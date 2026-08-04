@@ -13,7 +13,20 @@ manifest:
       # and tested against. Bump the two together if you move the pin.
       revision: 27afcb11efff6345d0ceb875e85c2de0673123f6
       path: zmk-src
-      import: app/west.yml
+      # Keep the workspace small: Rainy75 needs only Zephyr plus the modules
+      # used by BLE security, mcumgr/CBOR and ZMK Studio. The upstream ZMK
+      # manifest otherwise imports HALs and optional libraries for many boards.
+      import:
+        file: app/west.yml
+        name-allowlist:
+          - zephyr
+          - lvgl
+          - mbedtls
+          - nanopb
+          - picolibc
+          - tinycrypt
+          - zcbor
+          - zmk-studio-messages
     - name: hal_telink
       remote: zephyrproject-rtos
       revision: main
