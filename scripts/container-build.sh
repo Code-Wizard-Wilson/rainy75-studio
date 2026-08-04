@@ -35,6 +35,12 @@ fi
 if ! python -c 'import google.protobuf' >/dev/null 2>&1; then
   pip install protobuf
 fi
+
+if [[ ! -f .venv/.mcuboot-requirements-installed ]]; then
+  # imgtool signs zmk.signed.bin during the app build.
+  pip install -r bootloader/mcuboot/scripts/requirements.txt
+  touch .venv/.mcuboot-requirements-installed
+fi
 west zephyr-export
 
 if [[ ! -x "$SDK_ROOT/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc" ]]; then
