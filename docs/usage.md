@@ -12,6 +12,7 @@ combos below.
 | Combo | Action |
 |-------|--------|
 | **Fn + ESC** | ZMK Studio **unlock** (allow live keymap editing) |
+| **Fn + M** | Toggle **Windows ↔ macOS modifier layout** |
 | **Fn + F1 / F2 / F3** | Select **Bluetooth profile 1 / 2 / 3** |
 | **Fn + F4** (or Fn + Home) | Toggle output **USB ↔ Bluetooth** |
 | **Fn + F5 … F12** | Media: prev · next · mute · vol− · vol+ · play/pause · bright− · bright+ |
@@ -24,6 +25,17 @@ combos below.
 | **Fn + B** | Battery gauge (~3 s bar on the number row) |
 
 Full RGB details: [rainy-rgb.md](rainy-rgb.md).
+
+## Windows and macOS modifier modes
+
+Press **Fn + M** to toggle the modifier layout:
+
+- **Windows mode:** `Ctrl · GUI/Win · Alt` on the left.
+- **macOS mode:** `Control · Option · Command` on the left, and the key immediately
+  right of Space becomes the right Command key.
+
+The mode remains active until the keyboard reboots; press **Fn + M** again whenever you
+need to switch back. ZMK Studio can also be used to make a different modifier layout permanent.
 
 ## Bluetooth
 

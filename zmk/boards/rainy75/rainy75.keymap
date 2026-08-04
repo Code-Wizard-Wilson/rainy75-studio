@@ -60,6 +60,7 @@
 
 		fn_layer {
 			/* Fn Layer — Layer 1
+			 * Fn+M = toggle Windows/macOS modifier layout
 			 * Fn+F1/F2/F3 = BT profile 1/2/3
 			 * Fn+F4 = Output toggle (USB/BLE)
 			 * Fn+F5-F12 = Media keys
@@ -75,9 +76,25 @@
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_TOG &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_EFF
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_HUI        &trans &trans
-				&trans &trans &trans &trans &trans &trans &rgb RGB_BAT &trans &trans &trans &trans &trans        &trans &rgb RGB_BRI
+				&trans &trans &trans &trans &trans &trans &rgb RGB_BAT &trans &tog 2 &trans &trans &trans        &trans &rgb RGB_BRI
 				&trans &trans &trans                                          &trans &trans &trans &trans        &rgb RGB_SPD &rgb RGB_BRD &rgb RGB_SPI
 			>;
 		};
+
+		mac_layer {
+			/* macOS modifier overlay — Layer 2
+			 * Toggle with Fn+M. All ordinary keys remain transparent.
+			 * Bottom row becomes Control · Option · Command · Space · Command · Fn · Control.
+			 */
+			bindings = <
+				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans        &trans &trans
+				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans        &trans &trans
+				&kp LCTRL &kp LALT &kp LGUI                                 &trans &kp RGUI &trans &kp RCTRL       &trans &trans &trans
+			>;
+		};
+
 	};
 };

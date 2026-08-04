@@ -119,3 +119,4 @@ build-ansi/
 /.tools-venv/
 /vendor/
 /dist/
+.tools-bin/
