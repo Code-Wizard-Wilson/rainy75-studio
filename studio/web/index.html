@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rainy75 Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <span class="eyebrow">LOCAL RGB CONTROL</span>
+        <h1>Rainy75 Studio</h1>
+      </div>
+      <div class="status"><span id="dot"></span><span id="connection">Connecting…</span></div>
+    </header>
+
+    <nav>
+      <button class="tab active" data-tab="device">Device</button>
+      <button class="tab" data-tab="canvas">Per-key canvas</button>
+      <button class="tab" data-tab="animations">Animation lab</button>
+      <button class="tab" data-tab="profiles">Profiles</button>
+      <button class="tab" data-tab="integrations">Integrations</button>
+      <button class="tab" data-tab="firmware">Firmware</button>
+    </nav>
+
+    <main>
+      <section id="device" class="panel active">
+        <div class="grid two">
+          <article class="card hero-card">
+            <div class="card-title">
+              <div><span>Live color</span><small id="firmwareMode">Detecting firmware…</small></div>
+              <button id="power" class="ghost">Turn off</button>
+            </div>
+            <div class="picker-wrap">
+              <input id="color" type="color" value="#7c3aed" aria-label="Global color">
+              <input id="hex" value="#7C3AED" maxlength="7" spellcheck="false" aria-label="Global color hex value">
+            </div>
+            <div class="control">
+              <label>Brightness <b id="brightnessValue">7</b></label>
+              <input id="brightness" type="range" min="0" max="9" value="7" aria-label="Brightness">
+            </div>
+            <div class="control stock-only">
+              <label>Speed <b id="speedValue">2</b></label>
+              <input id="speed" type="range" min="0" max="4" value="2" aria-label="Effect speed">
+            </div>
+            <button id="applyGlobal" class="primary">Apply solid color</button>
+          </article>
+
+          <article class="card stock-only">
+            <div class="card-title"><div><span>Stock effects</span><small>18 modes in the original firmware</small></div></div>
+            <div id="effects" class="effects"></div>
+          </article>
+
+          <article class="card zmk-only hidden">
+            <div class="card-title"><div><span>Host mode</span><small id="osModeStatus">Reading keyboard mode…</small></div></div>
+            <div class="mode-switch" role="group" aria-label="Keyboard operating system mode">
+              <button id="modeMac" class="mode-option" type="button">macOS</button>
+              <button id="modeWindows" class="mode-option" type="button">Windows</button>
+            </div>
+            <p class="muted">Changes Command/Option versus Win/Alt and saves the choice in the keyboard. Fn+M still toggles the same layer.</p>
+          </article>
+
+          <article class="card zmk-only hidden">
+            <div class="card-title"><div><span>Open firmware active</span><small>Direct framebuffer mode</small></div></div>
+            <div class="capability-list">
+              <div><b>83</b><span>logical positions</span></div>
+              <div><b>20 FPS</b><span>Studio streaming target</span></div>
+              <div><b>USB + BLE</b><span>ZMK connectivity</span></div>
+            </div>
+            <p class="muted">Use Per-key canvas for static designs and Animation lab for effects generated on your Mac.</p>
+          </article>
+        </div>
+        <article class="card keyboard-card">
+          <div class="card-title"><div><span>Live preview</span><small id="effectLabel">Wave</small></div></div>
+          <div id="deviceKeyboard" class="keyboard"></div>
+        </article>
+      </section>
+
+      <section id="canvas" class="panel">
+        <article id="canvasNotice" class="notice">
+          <b>Checking firmware</b><span>Per-key hardware status is loading.</span>
+        </article>
+        <div class="toolbar">
+          <input id="paintColor" type="color" value="#00e5ff" aria-label="Paint color">
+          <button id="fill" class="ghost">Fill all</button>
+          <button id="clear" class="ghost">Clear</button>
+          <button id="gradient" class="ghost">Rainbow</button>
+          <button id="randomize" class="ghost">Random</button>
+          <button id="sendCanvas" class="primary" disabled>Send to keyboard</button>
+        </div>
+        <article class="card keyboard-card"><div id="canvasKeyboard" class="keyboard editable"></div></article>
+      </section>
+
+      <section id="animations" class="panel">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-title"><div><span>Animation generator</span><small>Frames generated locally</small></div></div>
+            <label class="field">Animation
+              <select id="animationType" aria-label="Animation type">
+                <option value="wave">Wave</option>
+                <option value="rainbow">Rainbow sweep</option>
+                <option value="pulse">Pulse</option>
+                <option value="sparkle">Sparkle</option>
+                <option value="scanner">Scanner</option>
+                <option value="rain">Digital rain</option>
+                <option value="fire">Fire</option>
+                <option value="spiral">Spiral</option>
+              </select>
+            </label>
+            <label class="field">Base color<input id="animColor" type="color" value="#7c3aed" aria-label="Animation base color"></label>
+            <div class="control"><label>Speed <b id="animSpeedValue">3</b></label><input id="animSpeed" type="range" min="1" max="10" value="3" aria-label="Animation speed"></div>
+            <div class="control"><label>Intensity <b id="animIntensityValue">100%</b></label><input id="animIntensity" type="range" min="5" max="100" value="100" aria-label="Animation intensity"></div>
+            <div class="row">
+              <button id="playAnimation" class="primary" disabled>Play on keyboard</button>
+              <button id="stopAnimation" class="ghost">Stop</button>
+            </div>
+            <p id="animationStatus" class="muted">Preview is available now; hardware streaming requires open firmware.</p>
+          </article>
+          <article class="card keyboard-card no-top-margin">
+            <div class="card-title"><div><span>Frame preview</span><small id="fps">Browser preview</small></div></div>
+            <div id="animationKeyboard" class="keyboard"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="profiles" class="panel">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-title"><div><span>Save profile</span><small>Stored locally in this browser</small></div></div>
+            <label class="field">Name<input id="profileName" placeholder="Night coding" aria-label="Profile name"></label>
+            <button id="saveProfile" class="primary">Save current setup</button>
+          </article>
+          <article class="card">
+            <div class="card-title"><div><span>Your profiles</span><small>One-click restore</small></div></div>
+            <div id="profileList" class="profile-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="integrations" class="panel">
+        <article id="githubNotice" class="notice">
+          <b>GitHub token not configured</b>
+          <span>Add it to the local .env file, then press Refresh.</span>
+        </article>
+        <div class="grid two">
+          <article class="card github-card">
+            <div class="card-title">
+              <div><span>GitHub commit meter</span><small id="githubAccount">Waiting for .env</small></div>
+              <button id="githubRefresh" class="ghost">Refresh</button>
+            </div>
+            <div class="github-metric">
+              <strong id="githubCount">—</strong>
+              <span>commit contributions today</span>
+            </div>
+            <div class="github-action-grid">
+              <button id="githubShow" class="ghost" disabled>Show number</button>
+              <button id="githubHeatmap" class="primary" disabled>Show heatmap</button>
+              <button id="githubLive" class="ghost" disabled>Keep heatmap synced</button>
+              <button id="githubYear" class="ghost" disabled>Play full year</button>
+              <button id="githubStop" class="ghost" disabled>Stop display</button>
+            </div>
+            <p id="githubMeta" class="muted">The token is read only by the local Python server and is never sent to the browser.</p>
+          </article>
+          <article class="card">
+            <div class="card-title"><div><span>Keyboard heatmap</span><small>5 weeks × 7 days</small></div></div>
+            <div class="feature-copy">
+              <p><b>Each physical row is one week.</b> The seven lit positions always run Monday through Sunday from left to right.</p>
+              <p><b>Top row:</b> the oldest visible week. <b>Fifth row:</b> the current week. The irregular modifier/Space row remains dark.</p>
+              <p><b>Unused keys stay dark</b> so the weekly structure is visible immediately.</p>
+              <p><b>Play full year:</b> scrolls the calendar in five-week pages using the same layout.</p>
+            </div>
+          </article>
+        </div>
+        <article class="card github-calendar-card">
+          <div class="card-title">
+            <div><span id="githubYearTotal">Contribution activity</span><small>Last 365 days</small></div>
+            <div class="github-legend" aria-label="High-contrast contribution intensity levels zero through four">
+              <span>Level</span>
+              <span class="legend-step"><i data-level="0"></i><b>0</b></span>
+              <span class="legend-step"><i data-level="1"></i><b>1</b></span>
+              <span class="legend-step"><i data-level="2"></i><b>2</b></span>
+              <span class="legend-step"><i data-level="3"></i><b>3</b></span>
+              <span class="legend-step"><i data-level="4"></i><b>4</b></span>
+            </div>
+          </div>
+          <div class="github-calendar-scroll">
+            <div id="githubMonths" class="github-months"></div>
+            <div class="github-calendar-layout">
+              <div class="github-weekdays"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+              <div id="githubCalendar" class="github-calendar" aria-label="GitHub contribution calendar"></div>
+            </div>
+          </div>
+        </article>
+        <article class="card keyboard-card github-keyboard-card">
+          <div class="card-title"><div><span>Keyboard heatmap preview</span><small id="githubPreviewLabel">No data yet</small></div></div>
+          <div class="github-weekday-strip" aria-label="Days run Monday through Sunday">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div id="githubWeekGuide" class="github-week-guide"></div>
+          <div id="githubKeyboard" class="keyboard github-week-keyboard"></div>
+        </article>
+      </section>
+
+      <section id="firmware" class="panel">
+        <article class="notice warning">
+          <b>Firmware writes are intentionally gated</b>
+          <span>The Studio will not flash until a stock recovery image, both custom images, and wired USB mode are verified.</span>
+        </article>
+        <div class="grid two">
+          <article class="card">
+            <div class="card-title"><div><span>Preflight</span><small>Current preparation state</small></div><button id="refreshPreflight" class="ghost">Refresh</button></div>
+            <div id="preflight" class="checks"></div>
+          </article>
+          <article class="card">
+            <div class="card-title"><div><span>What changes</span><small>Open ZMK build</small></div></div>
+            <div class="feature-copy">
+              <p><b>Gained:</b> direct per-key RGB, custom streamed animations, ZMK Studio, editable source.</p>
+              <p><b>Changed:</b> USB + Bluetooth remain available; stock 2.4 GHz mode is not implemented by this firmware.</p>
+              <p><b>Recovery:</b> the extracted official stock image is kept locally and the repository includes a restore path.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <div id="toast"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

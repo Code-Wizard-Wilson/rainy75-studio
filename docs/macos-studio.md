@@ -1,28 +1,23 @@
-# Rainy75 Studio on macOS
+# macOS build, installation, and Rainy75 Studio
 
-This branch adds a macOS-oriented host workflow on top of the open Rainy75 ZMK port.
+This repository adds a native macOS workflow to the open Rainy75 ZMK port.
 
-## Added firmware protocol
+## Architecture
 
-`rgb_mgmt` group 65 now includes command `4` (`frame`). Its CBOR request is:
+The custom `rgb_mgmt` management group exposes a complete framebuffer command. A request
+contains exactly 83 RGB triplets in ZMK keymap-position order. The firmware translates
+those positions through the calibrated ANSI or ISO LED map before rendering.
 
-```text
-{"rgb": bstr}
-```
+Rainy75 Studio uses:
 
-The byte string contains exactly 83 RGB triplets ordered by ZMK keymap position:
-
-```text
-R0 G0 B0 R1 G1 B1 ... R82 G82 B82
-```
-
-The firmware translates positions through the calibrated ISO/ANSI LED map and replaces the host framebuffer in one request. On ANSI builds, the two logical positions without physical LEDs are skipped so they cannot overwrite neighboring LEDs.
-
-The older incremental `set` command remains supported for compatibility.
+- `studio/rainy75ctl.swift` for stock VIA Raw HID control;
+- `reverse/tools/rainy75_rgb.py` for open-firmware serial management;
+- `studio/server.py` for the localhost API and animation engine;
+- `studio/web/` for the browser interface.
 
 ## Build on Apple Silicon
 
-Docker Desktop must be running:
+Docker Desktop is required only for firmware compilation:
 
 ```bash
 LAYOUT=ansi ./docker-build.sh
@@ -30,28 +25,19 @@ LAYOUT=ansi ./docker-build.sh
 LAYOUT=iso ./docker-build.sh
 ```
 
-The builder uses Ubuntu ARM64, Zephyr SDK 0.17.0, the pinned ZMK/Zephyr revisions, and only the manifest projects required by Rainy75. Outputs are copied to:
+The builder pins the Zephyr/ZMK revisions and Zephyr SDK 0.17.0. Output is copied to
+`dist/<layout>/`, including `combined.bin`, `zmk.signed.bin`, `bridge_ota.bin`, and
+checksums.
 
-```text
-dist/ansi/combined.bin
-dist/ansi/zmk.signed.bin
-dist/ansi/bridge_ota.bin
-dist/ansi/SHA256SUMS
-```
+## Install from stock firmware
 
-Replace `ansi` with `iso` for an ISO build.
+Before writing, `install_zmk_macos.sh` verifies:
 
-## Install from stock firmware on macOS
-
-Before writing anything, the installer verifies:
-
-- an explicit ANSI or ISO layout choice;
-- the extracted official stock recovery image and its SHA-256;
-- the bridge and combined ZMK images;
-- the Rainy75 wired USB identity (`320F:5055`);
-- the native macOS OTA transport through `IOHIDDevice` (the helper is compiled with `swiftc`).
-
-Run:
+- explicit ANSI or ISO layout selection;
+- a locally extracted stock recovery image and expected SHA-256;
+- bridge and combined images;
+- wired stock USB identity (`320F:5055`);
+- the macOS HID transport.
 
 ```bash
 ./install_zmk_macos.sh --layout ansi
@@ -59,15 +45,25 @@ Run:
 ./install_zmk_macos.sh --layout iso
 ```
 
-The script performs the same two-stage transition as the Linux installer:
+Installation is two-stage:
 
-1. stock HID OTA protocol -> bridge firmware;
-2. bridge SMP serial protocol -> MCUboot + ZMK combined image.
+1. stock HID OTA -> temporary serial bridge;
+2. bridge management channel -> MCUboot + ZMK combined image.
 
-The proprietary 2.4 GHz dongle protocol is not implemented by this firmware. USB and Bluetooth remain available.
+After installation, USB and Bluetooth remain available. The proprietary stock 2.4 GHz
+receiver mode is not implemented.
 
-## Host control
+## Start Studio
 
-The local Studio server imports `reverse/tools/rainy75_rgb.py`. `Rainy75.set_frame()` sends one complete frame, while `set_positions()` remains the compatibility fallback.
+```bash
+cp studio/.env.example studio/.env
+./studio/start.command
+```
 
-The Studio generates animations on the Mac and targets 20 host frames per second. The keyboard render thread continues to own the WS2812 transfer and displays the newest host framebuffer at its normal render cadence.
+The application binds only to `127.0.0.1:7575`. Docker is not used at runtime.
+
+## Later firmware updates
+
+Once open firmware is installed, upload `dist/<layout>/zmk.signed.bin` to MCUboot's
+inactive slot with `mcumgr`, mark it as a test image, and reset. Keep Studio and other
+serial-console processes closed while updating.

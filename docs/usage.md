@@ -12,19 +12,20 @@ combos below.
 | Combo | Action |
 |-------|--------|
 | **Fn + ESC** | ZMK Studio **unlock** (allow live keymap editing) |
-| **Fn + M** | Toggle **Windows ↔ macOS modifier layout** |
-| **Fn + F1 / F2 / F3** | Select **Bluetooth profile 1 / 2 / 3** |
-| **Fn + F4** (or Fn + Home) | Toggle output **USB ↔ Bluetooth** |
-| **Fn + F5 … F12** | Media: prev · next · mute · vol− · vol+ · play/pause · bright− · bright+ |
-| **Fn + Del** | **Clear the current BT profile's bond** (then re-pair) |
+| **Fn + M** | Toggle **Windows <-> macOS modifier layout** |
+| **Fn + F1 ... F12** | Send literal **F1 ... F12** in macOS mode |
+| **Fn + 1 / 2 / 3** | Select **Bluetooth profile 1 / 2 / 3** |
+| **Fn + 4** (or Fn + Home) | Toggle output **USB <-> Bluetooth** |
+| **Fn + Del** | Clear the current Bluetooth profile's bond |
 | **Fn + Backspace** | RGB on/off |
 | **Fn + Enter** | RGB: next effect |
-| **Fn + # (key left of Enter)** | RGB: cycle hue |
-| **Fn + ↑ / ↓** | RGB: brightness up/down |
-| **Fn + ← / →** | RGB: speed down/up |
+| **Fn + #** (key left of Enter) | RGB: cycle hue |
+| **Fn + Up / Down** | RGB: brightness up/down |
+| **Fn + Left / Right** | RGB: speed down/up |
 | **Fn + B** | Battery gauge (~3 s bar on the number row) |
 
 Full RGB details: [rainy-rgb.md](rainy-rgb.md).
+
 
 ## Windows and macOS modifier modes
 
@@ -43,13 +44,13 @@ made there are saved in keyboard flash and restored after reboot.
 This firmware keeps **three independent BLE profiles** (so you can pair three hosts and
 switch between them).
 
-- **Switch host:** `Fn + F1 / F2 / F3`.
-- **Pair a new host:** select a free profile (`Fn + F1/F2/F3`) — the keyboard advertises as
+- **Switch host:** `Fn + 1 / 2 / 3`.
+- **Pair a new host:** select a free profile (`Fn + 1/2/3`) — the keyboard advertises as
   **"Rainy 75 Pro"** — then pair it from the host's Bluetooth settings.
-- **Wired vs wireless:** `Fn + F4` toggles the output between USB and BLE.
+- **Wired vs wireless:** `Fn + 4` toggles the output between USB and BLE.
 - **Reset / re-pair a profile:** on the active profile, press **`Fn + Del`** — it clears
   that bond and starts advertising again, so you can pair fresh. (Clear all three by doing
-  `Fn+F1 → Fn+Del`, `Fn+F2 → Fn+Del`, `Fn+F3 → Fn+Del`.)
+  `Fn+1 → Fn+Del`, `Fn+2 → Fn+Del`, `Fn+3 → Fn+Del`.)
 - **Radio on/off:** there's a physical wireless switch **under the CapsLock keycap**.
 
 > First connection after a cold boot can fail once and succeed on retry (a quirk of the
@@ -85,7 +86,7 @@ keyboard from before this firmware, without the Studio service). Clear it on bot
    **Forget**.
 4. **Re-pair** the keyboard, then **Connect** again in ZMK Studio.
 
-Make sure the wireless switch (under CapsLock) is **on** and the output is BLE (`Fn + F4`).
+Make sure the wireless switch (under CapsLock) is **on** and the output is BLE (`Fn + 4`).
 
 ## Serial console & firmware updates (over USB)
 

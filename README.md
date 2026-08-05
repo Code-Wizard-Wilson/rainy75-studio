@@ -1,255 +1,262 @@
-# Wobkey Rainy 75 Pro — Open ZMK Firmware & Reverse Engineering
+# Rainy75 Studio + Open ZMK
 
-Open-source **[ZMK](https://zmk.dev) firmware** for the Wobkey Rainy 75 Pro,
-plus a complete **reverse-engineering writeup** of its stock firmware and hardware —
-the Telink TLSR9511 (B91, RISC-V) platform shared across a dozen enthusiast keyboards.
+Open firmware and a local macOS control panel for the **Wobkey Rainy75 Pro**.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Firmware](https://img.shields.io/badge/firmware-ZMK-brightgreen)](https://zmk.dev)
-[![MCU](https://img.shields.io/badge/MCU-Telink%20TLSR9511%20(B91)-orange)](docs/architecture.md)
-[![Status](https://img.shields.io/badge/status-hardware--verified-success)](#status)
+This repository combines a hardware-verified ZMK port with **Rainy75 Studio**, a local
+web application for per-key RGB, streamed animations, host-mode switching, profiles,
+and GitHub contribution visualizations.
 
-> ⚠️ **Official source:** github.com/scholzri/rainy75-zmk — this project ships
-> **source code only**, never a `.zip`/`.exe` download, and the Rainy 75 has **no
-> UF2 drag-and-drop bootloader**. Sites offering a "firmware download" for this
-> project are **fake and serve malware** — see [SECURITY.md](SECURITY.md).
+> [!WARNING]
+> Installing unofficial firmware always carries risk. Build the correct ANSI or ISO
+> image, keep a verified stock recovery image, and read the installation guide before
+> writing anything. This project is independent and is not affiliated with Wobkey,
+> Telink, or Evision.
 
-![The Rainy 75 Pro running this ZMK firmware](docs/images/hero.jpg)
+## What works
 
----
+| Area | Support |
+|---|---|
+| USB keyboard | Yes |
+| Bluetooth LE | Yes, three profiles |
+| Stock 2.4 GHz receiver | **No** on open firmware |
+| ANSI / ISO builds | Yes |
+| Per-key RGB | Yes |
+| Full-frame RGB streaming | Yes |
+| Local macOS web UI | Yes |
+| macOS / Windows modifier modes | Yes |
+| ZMK Studio | Yes, over Bluetooth |
+| Safe firmware updates | MCUboot test/revert flow |
+| Return to stock | Supported with a locally extracted stock image |
 
-## What is this?
-
-Two things in one repository:
-
-1. **A complete, open ZMK firmware port** for the Rainy 75 Pro — USB + Bluetooth LE,
-   all 83 per-key RGB LEDs, deep sleep, and a custom lighting engine. It can be flashed
-   **without opening the case and without a hardware debugger**, and there is a full
-   recovery path if anything goes wrong.
-
-2. **A full reverse-engineering project** — the stock firmware (Evision proprietary,
-   not QMK) and the PCB were reverse-engineered from scratch: 211/211 firmware functions
-   identified, the key/HID pipeline traced, the OTA and VIA protocols decoded, and the
-   GPIO matrix + RGB + BLE hardware mapped. That work is what made the ZMK port possible,
-   and it is documented in full under [`docs/`](docs/).
-
-> ### ⚠️ Flashing firmware can brick your keyboard
-> This is unofficial, community firmware with **no warranty** (see [LICENSE](LICENSE)).
-> Make sure you can get back first: have the **stock firmware image** ready before you
-> start (download it from the official Wobkey updater — no special hardware needed; see
-> [INSTALL.md](INSTALL.md)). A wrong image can leave the board unresponsive — recoverable
-> only via the hardware **SWS** path with a Telink burning board
-> ([recovery guide](docs/recovery.md)). Proceed at your own risk. This project is **not
-> affiliated with or endorsed by Wobkey, Telink, or Evision.**
-
----
-
-## Who this is for
-
-Honest expectations first — this is an **enthusiast, build-it-yourself** project, not a
-one-click flasher:
-
-- **You build it from source.** There's no prebuilt download: the firmware links a
-  proprietary Telink BLE blob that can't be redistributed, so everyone builds locally (the
-  build fetches the blob for you). Expect a real Zephyr toolchain setup — Zephyr SDK 0.17.0
-  + west; see [INSTALL.md](INSTALL.md#4-build-from-source).
-- **Linux only.** The install/restore helpers are bash + [`mcumgr`](https://github.com/apache/mynewt-mcumgr-cli)
-  (`/dev/ttyACM*`, udev rules). macOS/Windows aren't covered yet.
-- **Comfortable in a terminal.** You'll build, install `mcumgr`, add udev rules, and run
-  flashing scripts — there's no GUI.
-- **It replaces the stock experience.** No VIA — remap with **ZMK Studio** (over Bluetooth,
-  in Chrome/Edge). No **2.4 GHz dongle** (USB + BLE only). 6-key rollover by default.
-- **Real risk.** A bad flash can leave the board needing **hardware** recovery (a Telink
-  burning board on the SWS pads). Keep your stock image. Proceed at your own risk.
-
-Not your cup of tea? The [reverse-engineering writeups](#reverse-engineering) are worth a
-read on their own.
-
----
+The stock firmware can also be controlled without flashing, but it exposes only one
+color, brightness, speed, and its built-in effects. Per-key lighting requires the open
+firmware.
 
 ## Highlights
 
-- **Runs ZMK** — the modern, open keyboard firmware: define your keymap in devicetree,
-  flash over USB, no proprietary tools.
-- **Wired + wireless** — USB-C and Bluetooth LE (HID-over-GATT, bonding). 6-key rollover
-  (the ZMK default; NKRO can be enabled in config). *The stock 2.4 GHz dongle uses a
-  proprietary protocol and is **not** ported — see [Known limitations](#known-limitations).*
-- **`rainy_rgb` lighting engine** — a custom, out-of-tree engine driving all 83 per-key
-  WS2812 LEDs: 11 animated effects, reactive ripple/heatmap, an opt-in walker diagnostic, FPS-independent speed, and
-  *functional* indicators (CapsLock, Fn-layer highlight, battery gauge) — see
-  [docs/rainy-rgb.md](docs/rainy-rgb.md).
-- **No debugger needed to install** — once you've built the images, a two-stage OTA →
-  mcumgr DFU path flashes ZMK over the stock firmware's own update protocol with
-  `./install_zmk.sh` (no opening the case, no hardware programmer).
-- **Reversible** — `./restore_stock.sh` puts the original firmware back.
-- **Deep sleep** — ~µA retention with wake-on-keypress for real wireless battery life.
-- **Fully reverse-engineered** — 211/211 stock-firmware functions named; hardware,
-  protocols, and platform documented for anyone porting a sibling board.
+- **83-position RGB framebuffer** exposed over the keyboard's serial management channel.
+- **Per-key canvas** for painting static layouts.
+- **Custom animations** generated locally and streamed at approximately 20 FPS.
+- **macOS / Windows mode switch** in the website and with `Fn + M`; the choice persists.
+- **macOS function row** with brightness, Mission Control, media, and volume controls.
+- **GitHub contribution calendar** in the browser and on the keyboard.
+- **High-contrast accessible heatmap palette**:
+  - off;
+  - dark blue;
+  - bright blue;
+  - amber;
+  - white.
+- **Five-week physical calendar**: five keyboard rows, seven Monday-to-Sunday keys per
+  row, with unused keys dark.
+- **Native macOS stock OTA transport** through `IOHIDDevice`.
+- **MCUboot rollback protection** for later firmware updates.
 
----
+## Hardware and important limitations
 
-## Gallery
+This project targets the Rainy75 Pro platform based on the Telink TLSR9511/B91 MCU.
+Both ANSI and ISO build profiles exist; always select the layout that matches the
+physical keyboard.
 
-| | |
-|---|---|
-| ![Main PCB](docs/images/pcb-overview.jpg)<br>*Motherboard — TLSR9511 (B91)* | ![SWS test pads](docs/images/sws-pads.jpg)<br>*SWS / GND / VCC recovery pads* |
-| ![Burning-board wiring](docs/images/burning-board-wiring.jpg)<br>*Telink EVK recovery wiring* | ![RGB effects](docs/images/rgb-effects.jpg)<br>*`rainy_rgb` per-key effects* |
+Open firmware keeps **USB and Bluetooth**, but does not implement the proprietary
+2.4 GHz receiver protocol. Installing it therefore disables the stock dongle mode until
+stock firmware is restored or that protocol is ported.
 
----
+The repository intentionally does not contain:
 
-## Quick facts
+- stock firmware images;
+- proprietary Telink BLE libraries;
+- official vendor updater files;
+- extracted firmware or Ghidra projects;
+- personal `.env` files or GitHub tokens;
+- prebuilt release binaries.
 
-| Property | Value |
-|----------|-------|
-| MCU | **Telink TLSR9511** (B91-series), QFN56, RISC-V |
-| CPU core | Andes D25F — RV32IMACF + Andes V5 extensions |
-| Flash / SRAM | 1 MB / 256 KB |
-| USB VID:PID | `320F:5055` (stock) |
-| Layout | 75% ISO, 83 keys |
-| Matrix | 8×16 (16 columns + 7 rows), column-to-row scan |
-| RGB | **83** per-key WS2812 — PB7 (PSPI MOSI), DMA ch4, ~6 MHz |
-| Connectivity (this firmware) | USB-C + Bluetooth LE, 6-key rollover (NKRO via config) |
-| Hardware radios | USB-C · BLE · 2.4 GHz dongle (the 2.4 GHz mode is **not** ported) |
-| Battery | 2× 3500 mAh LiPo (7000 mAh) |
-| Stock firmware | Evision proprietary platform (**not** QMK), VIA V3 |
+See [NOTICE](NOTICE) and [SECURITY.md](SECURITY.md).
 
----
+## Quick start: Rainy75 Studio
 
-## Getting started
+Requirements:
 
-> Read the [⚠️ warning](#️-flashing-firmware-can-brick-your-keyboard) first, and have the
-> **stock firmware image** ready (from the official Wobkey updater) so you can get back.
+- macOS;
+- Python 3;
+- Xcode Command Line Tools (`swiftc`);
+- a Rainy75 connected over USB when using streamed features.
 
-| I want to… | How |
-|------------|-----|
-| **Install this ZMK firmware** | `./install_zmk.sh` — two-stage OTA → mcumgr, no debugger. Full guide: [INSTALL.md](INSTALL.md). |
-| **Use it — controls, Bluetooth, Studio** | [docs/usage.md](docs/usage.md) — Fn-layer, BT profiles + reset, live keymap editing via ZMK Studio. |
-| **Go back to stock** | `./restore_stock.sh` — see [INSTALL.md](INSTALL.md#3-go-back-to-stock). |
-| **Build from source** | `./build.sh -a --iso` (or `--ansi`; Zephyr SDK 0.17.0 + west). See [INSTALL.md](INSTALL.md#4-build-from-source). |
-| **Recover a bricked board** | Telink burning board over the SWS pads — [docs/recovery.md](docs/recovery.md). |
-| **Open the case / service the battery** | Photo teardown walkthrough — [docs/teardown.md](docs/teardown.md). |
-| **Customize the keymap / RGB** | Edit `zmk/boards/rainy75/rainy75.keymap`; RGB controls in [docs/rainy-rgb.md](docs/rainy-rgb.md). |
-| **Build/install from macOS + use Rainy75 Studio** | See [docs/macos-studio.md](docs/macos-studio.md). |
-| **Use the ANSI layout** | `./build.sh -a --ansi` — keymap **and** per-key RGB verified on real ANSI hardware, see [INSTALL.md](INSTALL.md#ansi-layout). |
-| **Contribute** | [CONTRIBUTING.md](CONTRIBUTING.md). |
+```bash
+git clone https://github.com/Code-Wizard-Wilson/rainy75-studio.git
+cd rainy75-studio
+cp studio/.env.example studio/.env
+./studio/start.command
+```
 
----
+The script builds the small Swift stock-HID helper, starts the local Python server, and
+opens:
 
-## The ZMK firmware
+```text
+http://127.0.0.1:7575
+```
 
-A Zephyr module under [`zmk/`](zmk/) provides everything the Rainy 75 needs that isn't
-upstream yet — written as out-of-tree drivers so it survives ZMK upgrades:
+Docker is **not** required at runtime. Docker is used only to compile firmware images.
+The local server must remain running for streamed animations, GitHub live sync, and other
+host-generated displays.
 
-- **BLE HCI driver** around Telink's BLE controller blob (peripheral HID-over-GATT)
-- **USB device driver** (legacy `usb_dc` API) — HID + CDC-ACM console
-- **WS2812 LED-strip driver** — PSPI + DMA, interrupt-driven, drives the 83 per-key LEDs
-- **Battery ADC**, **hardware watchdog**, and **deep-sleep** power management
-- **MCUboot** bootloader with mcumgr DFU (USB-CDC) and a watchdog crash-revert safety net
-- **`rainy_rgb`** — the custom lighting engine that replaces ZMK's underglow
+Detailed Studio documentation: [docs/studio.md](docs/studio.md).
 
-Full build/flash/bring-up details: [docs/zmk-firmware.md](docs/zmk-firmware.md) ·
-lighting engine: [docs/rainy-rgb.md](docs/rainy-rgb.md).
+## Install open firmware from macOS
 
----
+Read [INSTALL.md](INSTALL.md) and [docs/macos-studio.md](docs/macos-studio.md) first.
+The high-level process is:
 
-## Known limitations
+1. Obtain the official stock updater and extract a local recovery image.
+2. Connect the keyboard by USB-C and select wired mode.
+3. Build the matching layout:
 
-- **2.4 GHz dongle** — the stock 2.4 GHz USB dongle uses a proprietary RF protocol that
-  isn't reverse-engineered or implemented here. This firmware is **USB + BLE only**.
-- **Battery percentage** — the battery ADC (pin / divider / Vref) isn't hardware-validated,
-  so the gauge is approximate.
-- **ANSI layout** — supported (`./build.sh --ansi`); keymap + matrix **and** per-key RGB
-  verified on real ANSI hardware by contributors (the ANSI strip has 81 LEDs and its own
-  calibrated map — [details](CONTRIBUTING.md#layout-variants-iso--ansi)).
+   ```bash
+   LAYOUT=ansi ./docker-build.sh
+   # or
+   LAYOUT=iso ./docker-build.sh
+   ```
 
----
+4. Run the guarded installer:
 
-## Reverse engineering
+   ```bash
+   ./install_zmk_macos.sh --layout ansi
+   # or
+   ./install_zmk_macos.sh --layout iso
+   ```
 
-The stock firmware ships no source. Everything here was recovered from a flash dump and
-live probing. The writeups under [`docs/`](docs/):
+The installer validates the layout selection, USB identity, stock-image checksum, bridge
+image, and final firmware image before writing. Installation uses two stages:
 
-| Document | Contents |
-|----------|----------|
-| [Teardown](docs/teardown.md) | Photo walkthrough: opening the case, the PCB, battery, daughterboard |
-| [Architecture](docs/architecture.md) | MCU, USB enumeration, HID interfaces, RGB, battery, connection modes |
-| [GPIO & Matrix](docs/gpio-matrix.md) | Pin mapping (16 col + 7 row), scan method, timing, keymap, Fn combos |
-| [GPIO Pinout](docs/gpio-pinout.md) | Full pin assignment table |
-| [Firmware Analysis](docs/firmware-analysis.md) | Ghidra results, 211 functions, key pipeline, SRAM layout |
-| [Protocols](docs/protocols.md) | USB-HID OTA protocol, VIA protocol, HID probe results |
-| [Hardware Probing](docs/hardware-probing.md) | Test pads, SWS debug, logic analyzer, Telink burning EVK |
-| [Evision Platform](docs/evision-platform.md) | Firmware ecosystem, 7+ sibling keyboards, GearHub protocol |
-| [WOB Driver](docs/wob-driver-analysis.md) | wobwxe.com JS analysis, HID protocols, flash map |
-| [Resources](docs/resources.md) | SDK links, datasheet, reference projects |
+1. stock HID OTA -> temporary bridge;
+2. bridge serial management -> MCUboot + ZMK.
 
-> The decompiled stock firmware itself, the vendor datasheet, and the Ghidra project are
-> **intentionally not included** (they are proprietary third-party material). The docs
-> above are original analysis. See [NOTICE](NOTICE).
+Do not disconnect power during a write or verification pass.
 
----
+## Keyboard controls
+
+### Host modes
+
+- **macOS mode** is the default after boot.
+- **Windows mode** swaps Command/Option to Win/Alt conventions.
+- Toggle with `Fn + M` or use **Device -> Host mode** in Rainy75 Studio.
+
+### macOS function row
+
+| Key | macOS mode | `Fn` held |
+|---|---|---|
+| F1 / F2 | display brightness down / up | literal F1 / F2 |
+| F3 | Mission Control | literal F3 |
+| F4 | applications view | literal F4 |
+| F5 / F6 | literal F5 / F6 | literal F5 / F6 |
+| F7 / F8 / F9 | previous / play-pause / next | literal F7 / F8 / F9 |
+| F10 / F11 / F12 | mute / volume down / volume up | literal F10 / F11 / F12 |
+
+In Windows mode, the top row sends literal F1-F12 directly.
+
+Other important controls:
+
+- `Fn + 1 / 2 / 3`: Bluetooth profiles;
+- `Fn + 4` or `Fn + Home`: USB/Bluetooth output toggle;
+- `Fn + Del`: clear the active Bluetooth bond;
+- `Fn + Backspace`: RGB on/off;
+- `Fn + Enter`: next onboard RGB effect;
+- `Fn + arrows`: RGB brightness and speed;
+- `Fn + B`: battery gauge.
+
+Full reference: [docs/usage.md](docs/usage.md).
+
+## GitHub contribution heatmap
+
+Create `studio/.env` from the example and add a token:
+
+```dotenv
+GITHUB_TOKEN=
+GITHUB_POLL_SECONDS=300
+GITHUB_PAGE_SECONDS=2.5
+```
+
+The token is read only by the local Python process and is never returned to the browser.
+Use the minimum GitHub permissions needed; repository write access is not required for the
+contribution display.
+
+In **Integrations**:
+
+- **Show number** renders today's count as digits;
+- **Show heatmap** renders the latest five Monday-to-Sunday weeks;
+- **Keep heatmap synced** periodically refreshes the static heatmap;
+- **Play full year** scrolls the year in five-week pages;
+- **Stop display** returns to the onboard RGB engine.
+
+Physical layout:
+
+```text
+F1-F7  -> oldest visible week, Mon-Sun
+1-7    -> next week, Mon-Sun
+Q-U    -> next week, Mon-Sun
+A-J    -> next week, Mon-Sun
+Z-M    -> current week, Mon-Sun
+```
+
+## Updating an installed open firmware
+
+Later builds can be uploaded into MCUboot's inactive slot over the USB serial port. Mark
+the image as a test image before resetting. If it fails to boot and confirm, MCUboot can
+revert to the previous image.
+
+See [docs/usage.md](docs/usage.md#serial-console--firmware-updates-over-usb).
+
+## Returning to stock
+
+A stock image is not distributed here. Once you have extracted and verified your own
+image, follow [INSTALL.md](INSTALL.md#3-go-back-to-stock--restore_stocksh) or run the
+repository restore helper exactly as documented.
+
+Keep the recovery image private. Do not commit it.
 
 ## Repository layout
 
-```
-zmk/                  # Our Zephyr module: board def, out-of-tree drivers, rainy_rgb engine
-  boards/rainy75/     # Board definition (DTS, keymap, defconfig)
-  drivers/            # BLE / USB / LED-strip / battery / watchdog drivers
-  src/rainy_rgb/      # Custom RGB lighting engine
-  lib/                # Telink BLE blob — fetched by fetch_ble_blob.sh, not committed
-conf/                 # Build configuration overlays (app / mcuboot / ota-bridge)
-patches/             # Small Zephyr patches (applied by west)
-docs/                 # Reverse-engineering writeups + firmware docs
-reverse/tools/        # USB/HID tools: OTA flasher, VIA probes, stock-firmware extractor, SWS helper
-fetch_ble_blob.sh     # Downloads the (non-redistributable) Telink BLE blob at build time
-install_zmk.sh        # Stock → ZMK (OTA bridge + mcumgr)
-restore_stock.sh      # ZMK → stock
-build.sh              # Build MCUboot + app (+ combined / bridge)
+```text
+studio/                local macOS web application and Swift stock-HID helper
+zmk/                   Rainy75 Zephyr module, board files, drivers, RGB engine
+conf/                  application, MCUboot, and OTA bridge configurations
+patches/               pinned Zephyr/ZMK compatibility patches
+docs/                  usage, architecture, protocol, recovery, and Studio docs
+reverse/tools/         interoperability and flashing utilities
+build.sh               native Zephyr build entrypoint
+docker-build.sh        reproducible Apple Silicon Docker build
+install_zmk_macos.sh   guarded stock-to-ZMK macOS installer
+restore_stock.sh       documented return-to-stock path
 ```
 
----
+## Development and tests
 
-## Contributing
+Host-side checks:
 
-Issues and pull requests are welcome — keymap tweaks, new RGB effects, sibling-board
-ports, driver fixes, and documentation all help. See **[CONTRIBUTING.md](CONTRIBUTING.md)**
-for the build/test/PR workflow and the code layout.
+```bash
+python3 -m py_compile studio/server.py reverse/tools/rainy75_rgb.py
+python3 -m unittest discover -s studio/tests
+node --check studio/web/app.js
+./zmk/src/rainy_rgb/tests/run_host_tests.sh
+```
 
-- **Build before submitting:** `./build.sh -a --iso` (and `--ansi`) and run the engine host
-  tests (`./zmk/src/rainy_rgb/tests/run_host_tests.sh`).
-- **Keep it out-of-tree:** new functionality lives under `zmk/`, so the ZMK pin can be
-  bumped without losing it.
-- **ANSI / other layouts:** ANSI is fully verified on hardware; other regional ISO
-  layouts are mostly a keymap change — see
-  [CONTRIBUTING.md](CONTRIBUTING.md#layout-variants-iso--ansi).
+Firmware builds:
 
----
+```bash
+LAYOUT=ansi ./docker-build.sh
+LAYOUT=iso ./docker-build.sh
+```
 
-## Built with Claude Code
+Contributing guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-This firmware and the reverse-engineering work were developed with
-[Claude Code](https://claude.com/claude-code), Anthropic's agentic coding tool — from the
-Ghidra analysis and driver bring-up to the docs and the publication itself. The repository
-is deliberately structured to keep working with it productively:
+## Credits
 
-- **[CLAUDE.md](CLAUDE.md)** — project context, key facts, and status that Claude Code
-  loads automatically, so it can pick up where the work left off.
-- **[docs/](docs/)** — findings written as durable, cross-linked references (not chat
-  logs), which both humans and the agent can build on.
+This repository is based on the open Rainy75 ZMK and reverse-engineering work by
+[scholzri/rainy75-zmk](https://github.com/scholzri/rainy75-zmk). The original firmware,
+hardware documentation, and recovery research made the Studio integration possible.
 
-If you fork this to port a sibling board or add features, that context travels with the
-repo — point Claude Code at it and go.
+Additional macOS Studio, native OTA transport, host-frame RGB protocol, persistent host
+mode, function-row behavior, and GitHub visualization work is maintained in this fork.
 
----
+## License
 
-## Credits & license
-
-- Firmware built on [ZMK](https://github.com/zmkfirmware/zmk) (MIT) and
-  [Zephyr](https://github.com/zephyrproject-rtos/zephyr) (Apache-2.0).
-- The Bluetooth controller blob is **fetched at build time** from
-  [telink-semi](https://github.com/telink-semi) — it is proprietary and **not
-  redistributed here** (see [NOTICE](NOTICE)).
-- This project's own code and documentation are licensed under **Apache-2.0**
-  ([LICENSE](LICENSE)).
-
-Independent, unofficial project — not affiliated with Wobkey, Telink, or Evision.
-All trademarks belong to their respective owners.
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

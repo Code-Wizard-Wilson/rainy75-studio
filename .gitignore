@@ -120,3 +120,10 @@ build-ansi/
 /vendor/
 /dist/
 .tools-bin/
+
+# Rainy75 Studio local state
+/studio/.env
+/studio/rainy75ctl
+/studio/__pycache__/
+/studio/.ui-checks/
+/.gh-tmp/

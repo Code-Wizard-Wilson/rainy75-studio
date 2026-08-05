@@ -180,4 +180,4 @@ wait_for_usb 1d50 615e "Rainy75 open ZMK firmware"
 
 echo
 echo "Installation complete."
-echo "Run: cd .. && ./start.command"
+echo "Run: ./studio/start.command"

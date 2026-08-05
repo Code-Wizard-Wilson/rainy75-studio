@@ -5,10 +5,9 @@ fixes, layout variants, and documentation are all welcome.
 
 ## Especially wanted
 
-- **ANSI per-key RGB.** This board ships in both ISO and ANSI variants. ANSI is supported,
-  and its keymap + matrix were verified on real hardware by a contributor; the one piece
-  still unconfirmed is the per-key **RGB** mapping around the Enter cluster — see [the
-  layout note below](#layout-variants-iso--ansi).
+- **More layout and hardware validation.** ANSI keymap, matrix, and per-key RGB are
+  hardware-verified in this fork; additional regional ISO layouts and sibling boards are
+  welcome.
 - **Other regional ISO layouts** (UK, Nordic, …) — mostly a keymap change.
 - **Sibling boards** on the same Evision/Telink platform (CIDOO, IQUNIX, Ajazz,
   EPOMAKER — see [docs/evision-platform.md](docs/evision-platform.md)).
@@ -17,8 +16,9 @@ fixes, layout variants, and documentation are all welcome.
 
 The full toolchain is described in [docs/zmk-firmware.md](docs/zmk-firmware.md). Summary:
 
-- **Arch Linux distrobox** for the build (`pacman`, not `dnf`).
-- **Zephyr SDK 0.17.0** (exactly) at `toolchain/zephyr-sdk-0.17.0`.
+- Linux with Zephyr SDK 0.17.0, or the reproducible Apple Silicon Docker builder in
+  `Dockerfile.builder` / `docker-build.sh`.
+- **Zephyr SDK 0.17.0** exactly for native builds.
 - A west workspace using `zmk/west.yml` as the manifest (ZMK + `hal_telink` + MCUboot are
   fetched at **pinned** revisions for reproducibility), plus a `.venv`.
 - The proprietary **Telink BLE blob** is not in the repo; `build.sh` fetches it
@@ -31,6 +31,8 @@ Build and test:
 ./build.sh -a --iso                             # MCUboot + app + combined + OTA + bridge (--ansi for ANSI)
 ./build.sh -p --iso                             # pristine app rebuild
 ./zmk/src/rainy_rgb/tests/run_host_tests.sh     # host unit tests (color/effects/overlay)
+python3 -m unittest discover -s studio/tests     # Studio calendar/frame tests
+node --check studio/web/app.js                   # browser JavaScript syntax
 ```
 
 ## How the code is organized
@@ -42,6 +44,7 @@ be bumped without losing our work:
 zmk/boards/rainy75/     # board: DTS, keymap, defconfig, physical layout
 zmk/drivers/            # BLE / USB / LED-strip / battery / watchdog
 zmk/src/rainy_rgb/      # custom RGB lighting engine (host-tested)
+studio/                 # local macOS controller, web UI, and tests
 conf/                   # app / mcuboot / ota-bridge config overlays
 patches/                # minimal upstream patches, applied by build.sh
 ```
@@ -61,7 +64,9 @@ Keep this boundary: prefer a new file under `zmk/` over editing fetched sources 
 
 ## Testing & verification
 
-- **Host tests must pass:** `run_host_tests.sh` for anything touching the engine.
+- **Host tests must pass:** `run_host_tests.sh` for the engine and
+  `python3 -m unittest discover -s studio/tests` for Studio logic.
+- **JavaScript must parse:** `node --check studio/web/app.js`.
 - **Builds must be clean:** `./build.sh -a --iso` (and `--ansi` if you touched the layout).
 - **Hardware-affecting changes** (drivers, pins, timing, power, BLE) should be verified on
   a real board, and the PR should say how (what you observed: USB enumerates, BLE pairs,

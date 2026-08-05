@@ -1,0 +1,5 @@
+.env
+rainy75ctl
+__pycache__/
+*.pyc
+.ui-checks/

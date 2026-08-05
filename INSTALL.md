@@ -9,15 +9,16 @@ and how to build it yourself.
 >   no special hardware needed. This repo can't ship it (it's proprietary).
 > - If a flash goes wrong and USB stops enumerating, recovery needs a hardware
 >   Telink burning board over the SWS pads — see [docs/recovery.md](docs/recovery.md).
-> - These instructions are for **Linux**. macOS/Windows aren't covered (the helper
->   scripts are bash + `mcumgr`).
+> - Linux uses `install_zmk.sh`. macOS uses the guarded native workflow in
+>   [`docs/macos-studio.md`](docs/macos-studio.md) and `install_zmk_macos.sh`.
+> - Windows is not currently supported as an installation host.
 
 ---
 
 ## 0. What you need
 
 - A Rainy 75 Pro on **stock firmware** (USB id `320f:5055`).
-- A USB-C cable and a Linux machine.
+- A USB-C cable and either Linux or macOS. The command examples in this file use Linux; macOS-specific commands are linked above.
 - [`mcumgr`](https://github.com/apache/mynewt-mcumgr-cli) on your `PATH`
   (`go install github.com/apache/mynewt-mcumgr-cli/mcumgr@latest`).
 - USB permissions: install the included udev rules so you don't need `sudo`:
@@ -127,7 +128,7 @@ documented in **[docs/zmk-firmware.md](docs/zmk-firmware.md)**. In short:
 - **Zephyr SDK 0.17.0** (exactly — not 0.17.4) at `toolchain/zephyr-sdk-0.17.0`.
 - A west workspace with this repo as the manifest (`zmk/west.yml` fetches ZMK,
   `hal_telink`, and MCUboot at pinned revisions), plus a Python venv (`.venv`).
-- The project is built inside an **Arch Linux distrobox** (`pacman`, not `dnf`).
+- Native Linux builds use a configured Zephyr/west environment. Apple Silicon macOS can use the reproducible `docker-build.sh` builder.
 - The **Telink BLE blob** is **not in this repo** (proprietary — see [NOTICE](NOTICE));
   `build.sh` auto-fetches it (`fetch_ble_blob.sh`, pinned + SHA-256 verified) on the first
   build, so the initial build needs network access.

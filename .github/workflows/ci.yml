@@ -1,0 +1,35 @@
+name: source-checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  studio-and-host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python syntax
+        run: python3 -m py_compile studio/server.py reverse/tools/rainy75_rgb.py
+      - name: Studio unit tests
+        run: python3 -m unittest discover -s studio/tests
+      - name: Browser JavaScript syntax
+        run: node --check studio/web/app.js
+      - name: Shell syntax
+        run: |
+          bash -n build.sh
+          bash -n docker-build.sh
+          bash -n install_zmk_macos.sh
+          bash -n restore_stock.sh
+      - name: RGB host tests
+        run: ./zmk/src/rainy_rgb/tests/run_host_tests.sh
+      - name: Publication guard
+        run: |
+          test ! -e studio/.env
+          ! git grep -I -n -E 'GITHUB_TOKEN=[^[:space:]]+' -- ':!studio/.env.example' ':!.github/workflows/ci.yml'

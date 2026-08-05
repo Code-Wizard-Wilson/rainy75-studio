@@ -1,39 +1,33 @@
 # Security Policy
 
-## Official distribution
+## Official repository
 
-The **only** official home of this project is
-**[github.com/scholzri/rainy75-zmk](https://github.com/scholzri/rainy75-zmk)**.
+The official repository for this fork is:
 
-This project distributes **firmware source code only**. There is no official
-binary download, `.exe`, `.zip`, or one-click installer. Installation is from
-source via the documented methods in
-[docs/zmk-firmware.md](docs/zmk-firmware.md) (OTA bridge → mcumgr DFU, or SWS
-with a hardware debugger).
+`https://github.com/Code-Wizard-Wilson/rainy75-studio`
 
-## Impersonation / fake "firmware download" sites
+The upstream firmware and reverse-engineering project is:
 
-Scam accounts copy this repository and publish GitHub Pages sites with a fake
-"Download Latest Release" button that serves **malware** (typically a Windows
-Lua-loader: `Application.bat` → `luau.exe` + an obfuscated Lua payload).
+`https://github.com/scholzri/rainy75-zmk`
 
-How to recognize a fake:
+## Distribution model
 
-- It offers a `.zip`/`.exe` **download** — this project has none.
-- It describes a "hold Escape, drag a `.uf2` onto the `RAINY75` USB drive" flow —
-  the Wobkey Rainy 75 has **no UF2 / mass-storage bootloader**; that procedure
-  is physically impossible on this hardware.
-- It is not hosted under `github.com/scholzri`.
+This repository publishes source code. It does not publish stock firmware, vendor updater
+executables, proprietary Telink libraries, personal recovery images, or GitHub tokens.
+Build products should be generated locally from the documented, pinned sources.
 
-### Known instances
+The Rainy75 does not use a UF2 mass-storage bootloader. Instructions that claim you can
+hold Escape and drag a UF2 file onto a keyboard drive do not apply to this hardware.
 
-| Date | Site | Payload SHA-256 | Status |
-|------|------|-----------------|--------|
-| 2026-07 | `hxxps://adventsundaysliminess908[.]github[.]io` (copied repo, no attribution) | `5d93a476398c736984b0e4de4091f65d0cba13f2d9153b04b2eaf16565df734c` | Reported to GitHub (abuse/DSA), VirusTotal (URL flagged malicious), Google Safe Browsing, Microsoft SmartScreen |
+## Token handling
 
-URLs above are defanged on purpose — do not visit them.
+Rainy75 Studio reads `studio/.env` on the local machine. The file is ignored by Git and
+must never be attached to an issue, committed, or included in diagnostics. Use a GitHub
+token with the minimum permissions required for contribution-calendar reads.
 
 ## Reporting
 
-Found another impersonator, or a vulnerability in the firmware itself?
-Please open an issue in this repository.
+Do not include credentials, stock firmware, or private device dumps in public reports.
+Open a GitHub issue for non-sensitive bugs. For a vulnerability that would expose secrets
+or permit an unsafe firmware write, contact the repository owner privately before public
+disclosure.

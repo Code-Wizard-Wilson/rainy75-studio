@@ -1,5 +1,6 @@
 Wobkey Rainy 75 Pro — ZMK firmware & reverse engineering
 Copyright 2025-2026 scholzri
+Fork additions Copyright 2026 Code-Wizard-Wilson
 
 This product includes original software developed for this project, licensed
 under the Apache License, Version 2.0 (see the LICENSE file).
@@ -38,3 +39,7 @@ docs/ for interoperability and educational purposes.
 
 This project is an independent, unofficial effort and is not affiliated with,
 endorsed by, or supported by Wobkey, Telink, or Evision.
+
+Fork additions include Rainy75 Studio, macOS native OTA transport, the host-frame RGB
+protocol, persistent macOS/Windows host-mode control, macOS function-row behavior, and
+GitHub contribution visualizations.
