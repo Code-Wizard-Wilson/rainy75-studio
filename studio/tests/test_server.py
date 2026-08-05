@@ -58,6 +58,25 @@ class GitHubHeatmapTests(unittest.TestCase):
             all(date.fromisoformat(str(page[0]["date"])).weekday() == 0 for page in pages)
         )
 
+
+    def test_today_reconciliation_lights_a_stale_calendar_cell(self) -> None:
+        days = [
+            {"date": "2026-08-04", "count": 0, "level": "NONE"},
+            {"date": "2026-08-05", "count": 0, "level": "NONE"},
+        ]
+        result = server.reconcile_github_today(days, "2026-08-05", 2)
+        self.assertEqual(result[1]["count"], 2)
+        self.assertEqual(result[1]["level"], "FIRST_QUARTILE")
+        self.assertEqual(result[0]["level"], "NONE")
+
+    def test_today_reconciliation_preserves_a_stronger_calendar_level(self) -> None:
+        days = [
+            {"date": "2026-08-05", "count": 5, "level": "THIRD_QUARTILE"},
+        ]
+        result = server.reconcile_github_today(days, "2026-08-05", 2)
+        self.assertEqual(result[0]["count"], 5)
+        self.assertEqual(result[0]["level"], "THIRD_QUARTILE")
+
     def test_count_frame_is_always_83_positions(self) -> None:
         for count in (0, 1, 12, 99, 120):
             self.assertEqual(len(server.github_count_frame(count)), 83)

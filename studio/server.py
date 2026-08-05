@@ -405,6 +405,26 @@ GITHUB_LEVEL_COLORS = {
 }
 
 
+def reconcile_github_today(
+    days: list[dict[str, Any]], today_date: str, commits_today: int
+) -> list[dict[str, Any]]:
+    """Keep today's calendar cell visible while GitHub's calendar cache catches up."""
+    minimum = max(0, int(commits_today))
+    if minimum == 0:
+        return days
+    reconciled: list[dict[str, Any]] = []
+    for item in days:
+        day = dict(item)
+        if str(day.get("date", "")) == today_date:
+            current = max(0, int(day.get("count", 0)))
+            if current < minimum:
+                day["count"] = minimum
+            if str(day.get("level", "NONE")) == "NONE":
+                day["level"] = "FIRST_QUARTILE"
+        reconciled.append(day)
+    return reconciled
+
+
 def load_env_file() -> dict[str, str]:
     values: dict[str, str] = {}
     if not ENV_PATH.exists():
@@ -529,15 +549,13 @@ def fetch_github_commits_today() -> dict[str, Any]:
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     year_start = (now - timedelta(days=365)).replace(hour=0, minute=0, second=0, microsecond=0)
     query = """
-      query Rainy75Contributions(
-        $todayFrom: DateTime!, $yearFrom: DateTime!, $to: DateTime!
-      ) {
+      query Rainy75Contributions($todayFrom: DateTime!, $to: DateTime!) {
         viewer {
           login
           today: contributionsCollection(from: $todayFrom, to: $to) {
             totalCommitContributions
           }
-          year: contributionsCollection(from: $yearFrom, to: $to) {
+          year: contributionsCollection {
             contributionCalendar {
               totalContributions
               weeks {
@@ -553,22 +571,23 @@ def fetch_github_commits_today() -> dict[str, Any]:
         }
         rateLimit { remaining resetAt }
       }
-    """
+    """ + f"\n# request-id: {time.time_ns()}"
     payload = json.dumps({
         "query": query,
         "variables": {
             "todayFrom": today_start.isoformat(),
-            "yearFrom": year_start.isoformat(),
             "to": now.isoformat(),
         },
     }).encode()
     request = Request(
-        "https://api.github.com/graphql",
+        f"https://api.github.com/graphql?rainy75_request={time.time_ns()}",
         data=payload,
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "User-Agent": "Rainy75-Studio",
+            "Cache-Control": "no-cache, no-store, max-age=0",
+            "Pragma": "no-cache",
         },
         method="POST",
     )
@@ -601,10 +620,12 @@ def fetch_github_commits_today() -> dict[str, Any]:
                 "week": week_index,
             })
     days.sort(key=lambda item: str(item.get("date", "")))
+    commits_today = int(today.get("totalCommitContributions", 0))
+    days = reconcile_github_today(days, now.date().isoformat(), commits_today)
 
     return {
         "username": viewer.get("login"),
-        "commitsToday": int(today.get("totalCommitContributions", 0)),
+        "commitsToday": commits_today,
         "yearContributions": int(calendar.get("totalContributions", 0)),
         "days": days,
         "periodStart": year_start.isoformat(),
