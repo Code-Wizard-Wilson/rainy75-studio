@@ -54,7 +54,7 @@
 				&kp TAB   &kp Q    &kp W    &kp E   &kp R   &kp T   &kp Y   &kp U   &kp I   &kp O     &kp P     &kp LBKT  &kp RBKT  K_ENTER_TOP
 				&kp CLCK  &kp A    &kp S    &kp D   &kp F   &kp G   &kp H   &kp J   &kp K   &kp L     &kp SEMI  &kp SQT   K_HASH             &kp PG_UP &kp PG_DN
 				&kp LSHFT K_LT_GT  &kp Z    &kp X   &kp C   &kp V   &kp B   &kp N   &kp M   &kp COMMA &kp DOT   &kp FSLH            &kp RSHFT &kp UP
-				&kp LCTRL &kp LGUI &kp LALT                                          &kp SPACE &kp RALT &mo 1     &kp RCTRL           &kp LEFT  &kp DOWN  &kp RIGHT
+				&kp LCTRL &kp LALT &kp LGUI                                          &kp SPACE &kp RGUI &mo 1     &kp RCTRL           &kp LEFT  &kp DOWN  &kp RIGHT
 			>;
 		};
 
@@ -81,10 +81,10 @@
 			>;
 		};
 
-		mac_layer {
-			/* macOS modifier overlay — Layer 2
-			 * Toggle with Fn+M. All ordinary keys remain transparent.
-			 * Bottom row becomes Control · Option · Command · Space · Command · Fn · Control.
+		windows_layer {
+			/* Windows modifier overlay — Layer 2
+			 * macOS is the default. Toggle this overlay with Fn+M.
+			 * Bottom row becomes Control · GUI/Win · Alt · Space · Alt · Fn · Control.
 			 */
 			bindings = <
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
@@ -92,7 +92,7 @@
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans        &trans &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans        &trans &trans
-				&kp LCTRL &kp LALT &kp LGUI                                 &trans &kp RGUI &trans &kp RCTRL       &trans &trans &trans
+				&kp LCTRL &kp LGUI &kp LALT                                 &trans &kp RALT &trans &kp RCTRL       &trans &trans &trans
 			>;
 		};
 

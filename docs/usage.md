@@ -30,12 +30,11 @@ Full RGB details: [rainy-rgb.md](rainy-rgb.md).
 
 Press **Fn + M** to toggle the modifier layout:
 
-- **Windows mode:** `Ctrl · GUI/Win · Alt` on the left.
-- **macOS mode:** `Control · Option · Command` on the left, and the key immediately
-  right of Space becomes the right Command key.
+- **macOS mode (default after boot):** `Control · Option · Command` on the left,
+  and the key immediately right of Space is right Command.
+- **Windows mode:** `Ctrl · GUI/Win · Alt` on the left and right Alt after Space.
 
-The mode remains active until the keyboard reboots; press **Fn + M** again whenever you
-need to switch back. ZMK Studio can also be used to make a different modifier layout permanent.
+Press **Fn + M** to enter Windows mode and press it again to return to macOS mode.
 
 ## Bluetooth
 
