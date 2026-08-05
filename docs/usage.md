@@ -117,3 +117,10 @@ old image automatically. Build the image first — see
 > The console and mcumgr share the single CDC-ACM port, so **close the serial console
 > before running mcumgr** (otherwise the port is busy). The first mcumgr command right after
 > a fresh boot can time out — just retry.
+
+## macOS function row
+
+In macOS mode, the top row controls display brightness, Mission Control, applications,
+media playback, mute, and volume. Hold **Fn** to send literal **F1-F12**. In Windows
+mode, the top row sends literal **F1-F12** directly. Bluetooth profiles are on
+**Fn+1/2/3**, and output toggle is on **Fn+4**.

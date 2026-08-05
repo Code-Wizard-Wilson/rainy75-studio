@@ -49,7 +49,7 @@
 			 * `------+----+----+----+----+----+----+----+----+----+----+----+----+----+----'
 			 */
 			bindings = <
-				&kp ESC   &kp F1   &kp F2   &kp F3  &kp F4  &kp F5  &kp F6  &kp F7  &kp F8  &kp F9    &kp F10   &kp F11   &kp F12   &kp DEL   &kp HOME
+				&kp ESC   &kp C_BRI_DN &kp C_BRI_UP &kp C_AC_DESKTOP_SHOW_ALL_WINDOWS &kp C_AC_DESKTOP_SHOW_ALL_APPLICATIONS &kp F5 &kp F6 &kp C_PREV &kp C_PP &kp C_NEXT &kp C_MUTE &kp C_VOL_DN &kp C_VOL_UP &kp DEL &kp HOME
 				&kp GRAVE &kp N1   &kp N2   &kp N3  &kp N4  &kp N5  &kp N6  &kp N7  &kp N8  &kp N9    &kp N0    &kp MINUS &kp EQUAL &kp BSPC  &kp END
 				&kp TAB   &kp Q    &kp W    &kp E   &kp R   &kp T   &kp Y   &kp U   &kp I   &kp O     &kp P     &kp LBKT  &kp RBKT  K_ENTER_TOP
 				&kp CLCK  &kp A    &kp S    &kp D   &kp F   &kp G   &kp H   &kp J   &kp K   &kp L     &kp SEMI  &kp SQT   K_HASH             &kp PG_UP &kp PG_DN
@@ -61,9 +61,9 @@
 		fn_layer {
 			/* Fn Layer — Layer 1
 			 * Fn+M = toggle Windows/macOS modifier layout
-			 * Fn+F1/F2/F3 = BT profile 1/2/3
-			 * Fn+F4 = Output toggle (USB/BLE)
-			 * Fn+F5-F12 = Media keys
+			 * Fn+F1-F12 = real F1-F12 keys in macOS mode
+			 * Fn+1/2/3 = BT profile 1/2/3
+			 * Fn+4 = Output toggle (USB/BLE)
 			 * Fn+ESC = Studio unlock (press to allow ZMK Studio keymap editing)
 			 * Fn+Backspace = RGB toggle
 			 * Fn+Enter = RGB effect cycle
@@ -72,8 +72,8 @@
 			 * Fn+←/→ = RGB speed down/up
 			 */
 			bindings = <
-				&studio_unlock &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &out OUT_TOG &kp C_PREV &kp C_NEXT &kp C_MUTE &kp C_VOL_DN &kp C_VOL_UP &kp C_PP &kp C_BRI_DN &kp C_BRI_UP &bt BT_CLR &out OUT_TOG
-				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_TOG &trans
+				&studio_unlock &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp F11 &kp F12 &bt BT_CLR &out OUT_TOG
+				&trans &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &out OUT_TOG &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_TOG &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_EFF
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &rgb RGB_HUI        &trans &trans
 				&trans &trans &trans &trans &trans &trans &rgb RGB_BAT &trans &tog 2 &trans &trans &trans        &trans &rgb RGB_BRI
@@ -87,7 +87,7 @@
 			 * Bottom row becomes Control · GUI/Win · Alt · Space · Alt · Fn · Control.
 			 */
 			bindings = <
-				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+				&trans &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6 &kp F7 &kp F8 &kp F9 &kp F10 &kp F11 &kp F12 &trans &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
 				&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans        &trans &trans
