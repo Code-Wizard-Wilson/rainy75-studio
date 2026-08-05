@@ -1,5 +1,8 @@
 # Rainy75 Studio
 
+[English](studio.md) · [Русский](studio.ru.md) · [简体中文](studio.zh-CN.md)
+
+
 Rainy75 Studio is a local macOS control panel served from `127.0.0.1`. It does not expose
 the keyboard or credentials to the public network.
 

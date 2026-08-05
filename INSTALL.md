@@ -1,5 +1,8 @@
 # Installing the ZMK firmware
 
+[English](INSTALL.md) · [Русский](INSTALL.ru.md) · [简体中文](INSTALL.zh-CN.md)
+
+
 How to flash this ZMK firmware onto a Wobkey Rainy 75 Pro, how to go back to stock,
 and how to build it yourself.
 

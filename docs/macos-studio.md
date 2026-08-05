@@ -1,5 +1,8 @@
 # macOS build, installation, and Rainy75 Studio
 
+[English](macos-studio.md) · [Русский](macos-studio.ru.md) · [简体中文](macos-studio.zh-CN.md)
+
+
 This repository adds a native macOS workflow to the open Rainy75 ZMK port.
 
 ## Architecture

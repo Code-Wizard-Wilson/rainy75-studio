@@ -1,5 +1,8 @@
 # Using the keyboard
 
+[English](usage.md) · [Русский](usage.ru.md) · [简体中文](usage.zh-CN.md)
+
+
 Controls for **this ZMK firmware**. (The Fn-combo tables in the reverse-engineering docs —
 `gpio-matrix.md`, `architecture.md` — describe the **stock** firmware and do **not** apply
 here.) The keymap source is [`zmk/boards/rainy75/rainy75.keymap`](../zmk/boards/rainy75/rainy75.keymap).

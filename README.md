@@ -1,5 +1,8 @@
 # Rainy75 Studio + Open ZMK
 
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+
 Open firmware and a local macOS control panel for the **Wobkey Rainy75 Pro**.
 
 This repository combines a hardware-verified ZMK port with **Rainy75 Studio**, a local
@@ -98,6 +101,8 @@ http://127.0.0.1:7575
 Docker is **not** required at runtime. Docker is used only to compile firmware images.
 The local server must remain running for streamed animations, GitHub live sync, and other
 host-generated displays.
+
+Documentation index: [docs/README.md](docs/README.md).
 
 Detailed Studio documentation: [docs/studio.md](docs/studio.md).
 
