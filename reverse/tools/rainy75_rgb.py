@@ -194,7 +194,7 @@ def _crc16(data):
 
 SMP_OP_READ, SMP_OP_WRITE = 0, 2
 RGB_GROUP = 65
-CMD_SET, CMD_FILL, CMD_CLEAR, CMD_INFO, CMD_FRAME = 0, 1, 2, 3, 4
+CMD_SET, CMD_FILL, CMD_CLEAR, CMD_INFO, CMD_FRAME, CMD_OS = 0, 1, 2, 3, 4, 5
 
 
 class Rainy75:
@@ -339,6 +339,22 @@ class Rainy75:
 
     def info(self):
         return self._request(SMP_OP_READ, CMD_INFO, [])
+
+    def os_mode(self):
+        """Return ``"windows"`` or ``"macos"`` from the active modifier layer."""
+        result = self._request(SMP_OP_READ, CMD_OS, [])
+        return "windows" if result.get("win", False) else "macos"
+
+    def set_os_mode(self, mode):
+        """Set and persist the modifier mode in keyboard flash."""
+        normalized = str(mode).strip().lower()
+        if normalized not in {"macos", "windows"}:
+            raise ValueError("mode must be 'macos' or 'windows'")
+        result = self._request(
+            SMP_OP_WRITE, CMD_OS,
+            [("win", bytes([0xF5 if normalized == "windows" else 0xF4]))],
+        )
+        return "windows" if result.get("win", False) else "macos"
 
     def pulse(self, color, times=1, steps=12, period=0.9):
         """Pulse the whole board: fade in/out `times`, then back to normal.

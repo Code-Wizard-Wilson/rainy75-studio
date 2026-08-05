@@ -39,7 +39,10 @@ endif()
 
 if(CONFIG_RGB_MGMT)
   zephyr_library_named(rgb_mgmt)
-  zephyr_library_include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src)
+  zephyr_library_include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${APPLICATION_SOURCE_DIR}/include
+  )
   zephyr_library_sources(src/rgb_mgmt.c)
 endif()
 

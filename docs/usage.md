@@ -35,6 +35,8 @@ Press **Fn + M** to toggle the modifier layout:
 - **Windows mode:** `Ctrl · GUI/Win · Alt` on the left and right Alt after Space.
 
 Press **Fn + M** to enter Windows mode and press it again to return to macOS mode.
+Rainy75 Studio also exposes the same choice under **Device → Host mode**; changes
+made there are saved in keyboard flash and restored after reboot.
 
 ## Bluetooth
 
